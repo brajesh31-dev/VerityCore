@@ -1,0 +1,6 @@
+* text=auto
+*.ico binary
+*.png binary
+package-lock.json linguist-generated=true
+public/models/** linguist-vendored=true
+public/models/*-shard* binary
