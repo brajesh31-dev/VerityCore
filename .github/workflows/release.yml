@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release tag on main (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          ref: refs/heads/main
+      - name: Verify version and build target
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          revision=$(git rev-parse "refs/tags/$VERSION^{commit}")
+          git merge-base --is-ancestor "$revision" HEAD
+          git checkout --detach "$revision"
+          test -s LICENSE
+          for workflow in ci.yml deploy-pages.yml; do
+            result=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
+              -f head_sha="$revision" -f status=completed --jq '.workflow_runs[0].conclusion')
+            test "$result" = success
+          done
+          echo "sha=$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Package the project presentation
+        run: |
+          tar -czf "veritycore-presentation-$VERSION.tar.gz" -C site .
+          sha256sum "veritycore-presentation-$VERSION.tar.gz" > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-files
+          path: |
+            veritycore-presentation-*.tar.gz
+            SHA256SUMS
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      VERIFIED_SHA: ${{ needs.verify.outputs.revision }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/tags/${{ inputs.version }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-files
+      - name: Publish release
+        run: |
+          test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
+          sha256sum --check SHA256SUMS
+          gh release create "$VERSION" "veritycore-presentation-$VERSION.tar.gz" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
