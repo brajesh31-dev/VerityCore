@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security and privacy reporting
+    url: https://github.com/brajesh31-dev/VerityCore/blob/main/SECURITY.md
+    about: Follow the private reporting instructions for security or privacy concerns.
