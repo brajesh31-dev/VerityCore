@@ -1,0 +1,39 @@
+name: Check release CDN assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published tag to verify (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      VERSION: ${{ inputs.version || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/tags/${{ inputs.version || github.event.release.tag_name }}
+          persist-credentials: false
+      - name: Compare CDN asset with the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null
+          asset=docs/assets/banner.svg
+          response=$(mktemp)
+          media_type=$(curl --fail --silent --show-error --location --retry 3 \
+            --output "$response" --write-out '%{content_type}' \
+            "https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$VERSION/$asset")
+          [[ "${media_type%%;*}" == image/svg+xml ]]
+          cmp "$asset" "$response"
