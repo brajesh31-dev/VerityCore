@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+  <title id="title">VerityCore</title>
+  <desc id="desc">Exam and browser-based proctoring demo</desc>
+  <rect width="900" height="220" rx="24" fill="#171735"/>
+  <path d="M70 58h112v66c0 28-27 51-56 65-29-14-56-37-56-65z" fill="#3730a3"/>
+  <path d="m98 113 19 19 38-44" fill="none" stroke="#fef3c7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="219" y="108" fill="#fff" font-size="62" font-family="system-ui, sans-serif" font-weight="700">VerityCore</text>
+  <text x="222" y="150" fill="#ddd6fe" font-size="24" font-family="system-ui, sans-serif">Exam and browser-based proctoring demo</text>
+</svg>
