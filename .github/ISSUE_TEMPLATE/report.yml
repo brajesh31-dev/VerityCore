@@ -1,0 +1,28 @@
+name: Report a problem or request an improvement
+description: Report an app, documentation, accessibility, deployment or CDN issue.
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Application
+        - Feature request
+        - Documentation
+        - Accessibility
+        - GitHub Pages
+        - Release or CDN
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Observed and expected behavior
+      description: Describe the route or artifact, steps, actual outcome, and expected outcome. Use fictitious exam details.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Revision and environment
+      description: Include the tag or commit, browser version, viewport, or Actions run URL as applicable.
