@@ -7,4 +7,4 @@
 - Corrected the locked installation and lint command, fixed lint errors, and updated Next.js within its existing major version.
 - Added CI, Pages presentation, README status, release and CDN workflows.
 
-The inherited source arrived without Git history or release records. The first proposed release is `v1.0.0`. See [source and model provenance](NOTICE.md).
+The inherited source arrived without local Git history or release records. The original upstream commit is documented in [source and model provenance](NOTICE.md). The first proposed release is `v1.0.0`.
