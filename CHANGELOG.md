@@ -1,0 +1,10 @@
+# Changelog
+
+## Unreleased
+
+- Added VerityCore maintainer branding and project documentation.
+- Fixed a demo results crash caused by using exam state before initialization. The calculation now uses the duration of the selected fixture.
+- Corrected the locked installation and lint command, fixed lint errors, and updated Next.js within its existing major version.
+- Added CI, Pages presentation, README status, release and CDN workflows.
+
+The inherited source arrived without Git history or release records. The first proposed release is `v1.0.0`. See [source and model provenance](NOTICE.md).
