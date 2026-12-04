@@ -27,4 +27,4 @@ After a release created with the workflow token, run the CDN workflow manually i
 
 ## Open publication items
 
-See [NOTICE.md](NOTICE.md) for the required rights evidence. The target repository's public view showed no published history during preparation. The connected GitHub session reported an account suspension, so remote workflow and publication status require verification once authorized access is available.
+See [NOTICE.md](NOTICE.md) for the original upstream revision, corresponding attribution and required rights evidence. The target repository's public view showed no published history during preparation. The connected GitHub session reported an account suspension. The separate Git CLI successfully completed a dry-run push, which checked access without publishing files. The upstream application license still requires confirmation before a public push.
