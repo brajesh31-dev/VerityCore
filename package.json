@@ -35,6 +35,9 @@
     "@tensorflow/tfjs-core": {
       "node-fetch": "2.7.0"
     },
+    "minimatch@3": {
+      "brace-expansion": "1.1.22"
+    },
     "next": {
       "postcss": "8.5.34"
     }
