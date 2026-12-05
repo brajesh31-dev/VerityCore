@@ -134,5 +134,14 @@ See the [documentation index](docs/README.md), [contributing guide](CONTRIBUTING
 Maintained by Brajesh Kumar. [GitHub](https://github.com/brajesh31-dev) · [Portfolio](https://brajesh31.com/)
 
 <!-- repository-status:start -->
-Repository status will populate after the first successful status refresh.
+
+| GitHub data | Latest observed value |
+| --- | --- |
+| Stars / forks | 0 / 0 |
+| Technical Markdown files | 5 |
+| CI | [success (0252a9d)](https://github.com/brajesh31-dev/VerityCore/actions/runs/47505389035) |
+| Pages deployment | [success (0252a9d)](https://github.com/brajesh31-dev/VerityCore/actions/runs/47505389055) |
+| Release | [Latest release](https://github.com/brajesh31-dev/VerityCore/releases/tag/v1.0.0) |
+| CDN verification | [success (0252a9d)](https://github.com/brajesh31-dev/VerityCore/actions/runs/47505577396) |
+
 <!-- repository-status:end -->
