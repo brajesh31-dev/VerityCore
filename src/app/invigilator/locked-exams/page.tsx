@@ -180,12 +180,7 @@ export default function LockedExamsPage() {
                           Review Now
                         </button>
                       ) : (
-                        <Link
-                          href={`/invigilator/students/${exam.studentId}?examId=${exam.examId}`}
-                          className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                        >
-                          View Details
-                        </Link>
+                        <span className="text-gray-500 dark:text-gray-400">Reviewed</span>
                       )}
                     </td>
                   </tr>
