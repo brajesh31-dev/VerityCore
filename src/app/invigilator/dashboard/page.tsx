@@ -8,7 +8,6 @@ import {
   UserGroupIcon, 
   ExclamationTriangleIcon,
   ArrowPathIcon,
-  EyeIcon,
   LockClosedIcon,
   CheckCircleIcon,
   XCircleIcon
@@ -355,12 +354,6 @@ export default function InvigilatorDashboardPage() {
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             Ongoing Exams
           </h2>
-          <Link
-            href="/invigilator/exams"
-            className="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
-          >
-            View all exams
-          </Link>
         </div>
         
         <div className="overflow-x-auto">
@@ -384,9 +377,6 @@ export default function InvigilatorDashboardPage() {
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Warnings
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Action
                 </th>
               </tr>
             </thead>
@@ -419,14 +409,6 @@ export default function InvigilatorDashboardPage() {
                       {exam.warningCount}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
-                    <Link
-                      href={`/invigilator/exams/${exam.id}`}
-                      className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                    >
-                      Monitor
-                    </Link>
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -440,12 +422,6 @@ export default function InvigilatorDashboardPage() {
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             Recent Proctoring Alerts
           </h2>
-          <Link
-            href="/invigilator/alerts"
-            className="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
-          >
-            View all alerts
-          </Link>
         </div>
         
         <div className="overflow-x-auto">
@@ -466,9 +442,6 @@ export default function InvigilatorDashboardPage() {
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Severity
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Action
                 </th>
               </tr>
             </thead>
@@ -491,15 +464,6 @@ export default function InvigilatorDashboardPage() {
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getSeverityClass(warning.severity)}`}>
                       {warning.severity.charAt(0).toUpperCase() + warning.severity.slice(1)}
                     </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
-                    <Link
-                      href={`/invigilator/students/${warning.studentId}?examId=${warning.examId}`}
-                      className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 inline-flex items-center"
-                    >
-                      <EyeIcon className="h-4 w-4 mr-1" />
-                      View
-                    </Link>
                   </td>
                 </tr>
               ))}
