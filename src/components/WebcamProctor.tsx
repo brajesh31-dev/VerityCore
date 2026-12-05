@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import Webcam from 'react-webcam';
 import * as faceapi from 'face-api.js';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
@@ -26,6 +26,8 @@ export default function WebcamProctor({
 }: WebcamProctorProps) {
   const webcamRef = useRef<Webcam>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const previousFaceDetected = useRef(false);
+  const lastWarning = useRef<string | null>(null);
   
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [isCameraReady, setIsCameraReady] = useState(false);
@@ -55,13 +57,6 @@ export default function WebcamProctor({
     
     loadModels();
   }, []);
-  
-  // Start face detection when camera and models are ready
-  useEffect(() => {
-    if (isModelLoaded && isCameraReady && !cameraError) {
-      return startFaceDetection();
-    }
-  }, [isModelLoaded, isCameraReady, cameraError]);
   
   // Handle warnings and exam locking
   useEffect(() => {
@@ -94,9 +89,44 @@ export default function WebcamProctor({
     }
   }, [showPopup]);
   
-  const startFaceDetection = () => {
+  const checkViolations = useCallback((detections: faceapi.WithFaceDetection<object>[]) => {
+    const hasFace = detections.length > 0;
+    const hadFace = previousFaceDetected.current;
+    previousFaceDetected.current = hasFace;
+    setFaceDetected(hasFace);
+
+    let type: keyof typeof VIOLATION_MESSAGES;
+    if (!hasFace && hadFace) {
+      type = VIOLATION_TYPES.NO_FACE;
+    } else if (detections.length > 1) {
+      type = VIOLATION_TYPES.MULTIPLE_FACES;
+    } else if (hasFace && (detections[0].detection.box.x < 50 || detections[0].detection.box.x > 270)) {
+      type = VIOLATION_TYPES.LOOKING_AWAY;
+    } else {
+      return;
+    }
+
+    const message = VIOLATION_MESSAGES[type];
+    const severity = VIOLATION_SEVERITIES[type] as 'low' | 'medium' | 'high';
+    if (lastWarning.current === message) return;
+
+    lastWarning.current = message;
+    addWarning(examId, studentId, studentName, type, message, severity);
+    const penalty = addScorePenalty(examId, studentId, severity, message);
+    setWarnings(previous => [...previous, message]);
+    const total = getTotalScorePenalty(examId, studentId);
+    setCurrentWarning(`${message} (Score penalty: -${penalty.penaltyPercentage}%, Total penalty: -${total}%)`);
+    setShowPopup(true);
+    onViolation(type, message, severity);
+  }, [examId, studentId, studentName, onViolation]);
+
+  useEffect(() => {
+    if (!isModelLoaded || !isCameraReady || cameraError || isLocked) return;
+
+    let active = true;
+    let checking = false;
     const interval = setInterval(async () => {
-      if (!webcamRef.current || !canvasRef.current) return;
+      if (checking || !webcamRef.current || !canvasRef.current) return;
       
       const webcam = webcamRef.current.video;
       if (!webcam) return;
@@ -111,15 +141,15 @@ export default function WebcamProctor({
       const canvas = canvasRef.current;
       const displaySize = { width: webcam.width, height: webcam.height };
       
-      // Match canvas size to webcam
-      faceapi.matchDimensions(canvas, displaySize);
-      
+      checking = true;
       try {
+        faceapi.matchDimensions(canvas, displaySize);
         // Detect faces with landmarks and expressions
         const detections = await faceapi
           .detectAllFaces(webcam, new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks()
           .withFaceExpressions();
+        if (!active) return;
         
         // Resize detections to match display size
         const resizedDetections = faceapi.resizeResults(detections, displaySize);
@@ -136,89 +166,19 @@ export default function WebcamProctor({
         checkViolations(resizedDetections);
         
       } catch (error) {
+        if (!active) return;
         console.error('Error during face detection:', error);
         setCameraError(true);
+      } finally {
+        checking = false;
       }
     }, 1000); // Check every second
     
-    return () => clearInterval(interval);
-  };
-  
-  const checkViolations = (detections: faceapi.WithFaceDetection<object>[]) => {
-    // No face detected
-    if (detections.length === 0) {
-      setFaceDetected(false);
-      if (faceDetected) { // Only add warning if face was previously detected (avoid initial warnings)
-        onViolation(
-          VIOLATION_TYPES.NO_FACE,
-          VIOLATION_MESSAGES[VIOLATION_TYPES.NO_FACE],
-          VIOLATION_SEVERITIES[VIOLATION_TYPES.NO_FACE] as 'low' | 'medium' | 'high'
-        );
-      }
-    } else {
-      setFaceDetected(true);
-      
-      // Multiple faces detected
-      if (detections.length > 1) {
-        onViolation(
-          VIOLATION_TYPES.MULTIPLE_FACES,
-          VIOLATION_MESSAGES[VIOLATION_TYPES.MULTIPLE_FACES],
-          VIOLATION_SEVERITIES[VIOLATION_TYPES.MULTIPLE_FACES] as 'low' | 'medium' | 'high'
-        );
-      } else {
-        
-        // Check for other violations with the detected face
-        const face = detections[0];
-        
-        // Example: Check if looking away (based on face position)
-        if (face.detection.box.x < 50 || face.detection.box.x > 270) {
-          onViolation(
-            VIOLATION_TYPES.LOOKING_AWAY,
-            VIOLATION_MESSAGES[VIOLATION_TYPES.LOOKING_AWAY],
-            VIOLATION_SEVERITIES[VIOLATION_TYPES.LOOKING_AWAY] as 'low' | 'medium' | 'high'
-          );
-        }
-      }
-    }
-  };
-  
-  const addWarningMessage = (message: string, type: string, severity: 'low' | 'medium' | 'high') => {
-    setWarnings(prev => {
-      // Only add if not the same as the last warning
-      if (prev.length > 0 && prev[prev.length - 1] === message) {
-        return prev;
-      }
-      
-      // Add to local state for UI
-      const newWarnings = [...prev, message];
-      
-      // Add warning and score penalty
-      addWarning(
-        examId,
-        studentId,
-        studentName,
-        type,
-        message,
-        severity
-      );
-      
-      // Add score penalty
-      addScorePenalty(
-        examId,
-        studentId,
-        severity,
-        message
-      );
-      
-      // Show popup notification with penalty information
-      const penalty = severity === 'low' ? '2%' : severity === 'medium' ? '5%' : '10%';
-      const totalPenalty = getTotalScorePenalty(examId, studentId);
-      setCurrentWarning(`${message} (Score penalty: -${penalty}, Total penalty: -${totalPenalty}%)`);
-      setShowPopup(true);
-      
-      return newWarnings;
-    });
-  };
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [isModelLoaded, isCameraReady, cameraError, isLocked, checkViolations]);
   
   const handleUserMedia = () => {
     setIsCameraReady(true);
