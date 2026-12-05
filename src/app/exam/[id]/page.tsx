@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import WebcamProctor from '@/components/WebcamProctor';
 import ScreenMonitor from '@/components/ScreenMonitor';
@@ -100,13 +100,6 @@ export default function ExamPage() {
     return () => clearInterval(timer);
   }, [timeLeft, examLocked]);
   
-  // Auto-submit when time runs out
-  useEffect(() => {
-    if (timeLeft <= 0) {
-      handleSubmitExam();
-    }
-  }, [timeLeft]);
-  
   const handleAnswerChange = (questionId: number, answer: string) => {
     setAnswers(prev => ({
       ...prev,
@@ -126,7 +119,9 @@ export default function ExamPage() {
     }
   };
   
-  const handleSubmitExam = () => {
+  const handleSubmitExam = useCallback(() => {
+    if (isSubmitting || examLocked) return;
+
     setIsSubmitting(true);
     
     // Simulate API call to submit exam
@@ -144,14 +139,18 @@ export default function ExamPage() {
       // Redirect to results page
       router.push(`/exam/results/${examId}?score=${percentage}`);
     }, 1500);
-  };
+  }, [answers, examId, examLocked, isSubmitting, router]);
+
+  useEffect(() => {
+    if (timeLeft <= 0) handleSubmitExam();
+  }, [timeLeft, handleSubmitExam]);
   
-  const handleExamLock = () => {
+  const handleExamLock = useCallback(() => {
     setExamLocked(true);
     // In a real app, you would notify the server that the exam has been locked
-  };
+  }, []);
   
-  const handleViolation = (type: string, message: string) => {
+  const handleViolation = useCallback((type: string, message: string) => {
     // This will be passed to both WebcamProctor and ScreenMonitor
     // to handle violations consistently
     const warning = `${message}`;
@@ -161,7 +160,7 @@ export default function ExamPage() {
       }
       return [...prev, warning];
     });
-  };
+  }, []);
   
   // Current question data
   const question = mockExam.questions[currentQuestion];
@@ -348,7 +347,7 @@ export default function ExamPage() {
               onViolation={handleViolation}
             />
             <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-              AI-powered proctoring is monitoring for cheating behaviors, unauthorized objects, and tab switching. Violations will result in score penalties.
+              The demo observes face presence and browser focus. Camera warnings can apply demo score penalties.
             </p>
           </div>
           
@@ -401,7 +400,7 @@ export default function ExamPage() {
               </li>
               <li className="flex items-start">
                 <span className="inline-block h-2 w-2 rounded-full bg-red-500 mt-1.5 mr-2"></span>
-                <span>3 warnings will automatically lock your exam</span>
+                <span>Three recorded camera warnings lock the demo exam</span>
               </li>
             </ul>
           </div>
@@ -409,4 +408,4 @@ export default function ExamPage() {
       </div>
     </div>
   );
-} 
+}
