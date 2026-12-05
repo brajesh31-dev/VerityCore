@@ -23,7 +23,7 @@ In a fresh test session, choose a fixed viewport and record the browser channel.
 - **Video is available but model loading fails.** Inspect the four manifests and their five referenced shards in the browser network pane. Compare the paths against `public/models` and check filename casing.
 - **The results route redirects to the catalogue.** The demo results view expects a supported fixture ID and a score query parameter. Reproduce through exam submission to separate route expectations from the result view.
 - **Review state vanishes.** Review data is in memory. Compare navigation within the running app with a full reload.
-- **A demo action returns 404.** Compare the action target with files under `src/app`. Some invigilator links refer to screens absent from the inherited snapshot.
+- **A demo action returns 404.** Compare the action target with files under `src/app`. The invigilator dashboard offers lock review through the existing locked-exams screen.
 - **Pages or a CDN file returns 404.** Check the workflow run, exact tag and path. See the [deployment guide](deployment.md).
 
 ## Report a result
