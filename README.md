@@ -4,6 +4,8 @@
 
 VerityCore is a demonstration of timed online exams and browser-based proctoring. The application includes sample exams, student and invigilator screens, warnings from camera and browser events, a score view, and a leaderboard.
 
+[Open the VerityCore project presentation](https://brajesh31-dev.github.io/VerityCore/).
+
 ## Contents
 
 - [Run locally](#run-locally)
