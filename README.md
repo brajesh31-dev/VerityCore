@@ -137,7 +137,7 @@ Maintained by Brajesh Kumar. [GitHub](https://github.com/brajesh31-dev) · [Port
 
 | GitHub data | Latest observed value |
 | --- | --- |
-| Stars / forks | 0 / 0 |
+| Stars / forks | 3 / 0 |
 | Technical Markdown files | 5 |
 | CI | [success (0252a9d)](https://github.com/brajesh31-dev/VerityCore/actions/runs/47505389035) |
 | Pages deployment | [success (0252a9d)](https://github.com/brajesh31-dev/VerityCore/actions/runs/47505389055) |
