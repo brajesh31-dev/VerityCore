@@ -10,7 +10,7 @@
     "download-models": "node scripts/download-face-api-models.js"
   },
   "dependencies": {
-    "@headlessui/react": "^2.2.0",
+    "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
     "face-api.js": "^0.22.2",
     "next": "15.5.29",
